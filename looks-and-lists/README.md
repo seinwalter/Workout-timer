@@ -1,8 +1,8 @@
 # Looks and Lists
 
-A personal Chrome extension for shopping on Amazon and clothing sites. It saves products as you browse, groups them into looks, watches prices and fills carts.
+A personal Chrome extension for shopping on Amazon, Walmart, GU, H&M and other clothing sites. It saves products as you browse, groups them into looks, watches prices and fills carts.
 
-Version 1.1.1, December 16, 2026. Computer only: Chrome extensions don't run on an iPhone.
+Version 1.2.0, December 27, 2026. Computer only: Chrome extensions don't run on an iPhone.
 
 ## Install or update
 
@@ -11,11 +11,16 @@ Version 1.1.1, December 16, 2026. Computer only: Chrome extensions don't run on 
 2. Click **Load unpacked** and choose this `Looks and Lists` folder.
 3. Click the puzzle piece in the toolbar and pin the extension.
 
-**After any file here changes**
-1. Click the circular arrow on the Looks and Lists card in `chrome://extensions`.
-2. Close and reopen the side panel.
+**Update without losing your lists**
+1. In the side panel, open **Copy, paste or back up**, click **Copy list**, and paste it into a note.
+2. Find the folder Chrome uses now: on the Looks and Lists card in `chrome://extensions`, click **Details** and look for **Loaded from** (or **Source**).
+3. Copy the new files into that same folder and replace the old ones. The `tests` folder isn't needed.
+4. Click the circular arrow on the card, then close and reopen the side panel.
+5. Check that the card says the new version and that your items are still there.
 
-Don't move, rename or delete this folder. Chrome runs the extension from it.
+Don't click **Remove**, and don't use **Load unpacked** on a different folder. Chrome ties your lists to the folder's location, so a copy loaded from somewhere else starts empty. If that happens, load the original folder again, or paste your copied list.
+
+Don't move, rename or delete the folder. Chrome runs the extension from it.
 
 ## Everyday use
 
@@ -26,6 +31,7 @@ Don't move, rename or delete this folder. Chrome runs the extension from it.
 | Set a price limit | **Edit**, then **Most I would pay** |
 | Build a look | **Looks** tab, name it, **Add look**. New saves go into it until you change **New saves go to** |
 | Put a saved item in a look | **Add a saved item** on the look, or tick the look under **Edit** |
+| See what a look costs at each store | **Looks** tab, under the look's name |
 | Fill the Amazon cart | Tick items, then **Add to Amazon cart**. Leave the tab and panel open until it finishes |
 | Watch prices on another store | **Watch prices here** next to the store name, once per store |
 | Back up or show Claude the list | **Copy, paste or back up**, then **Copy list** |
@@ -60,6 +66,16 @@ To get a list from Claude, ask for it "in Looks and Lists format" and paste this
 
 Check sizes, sellers and prices in the cart before you pay.
 
+## Walmart, GU and H&M
+
+- Open one product's page and pick your size and color before you save. Search and category pages can't be saved from.
+- **Walmart:** each size and color has its own address, so a saved item opens on the version you picked.
+- **GU:** every color shares one address. If you save two colors, a price check updates the one showing on the page.
+- **H&M:** each color has its own address. The size is whatever you picked on the page.
+- If the size or color can't be read, it's left blank and the panel tells you. Add it under **Edit**.
+- Carts aren't filled on these stores. **Open product pages** opens them so you can add items by hand.
+- Coupons, member prices and shipping aren't included in the totals.
+
 ## How prices work
 
 - Prices update only when you open a saved item's page. Nothing runs in the background.
@@ -86,7 +102,8 @@ Check sizes, sellers and prices in the cart before you pay.
 
 ## Known limits
 
-- The automated tests used mock store pages, not live Amazon or clothing sites. On live Amazon, 1.1.0 missed items and added one three times. 1.1.1 hasn't been confirmed there yet.
+- The automated tests used mock store pages, not live Amazon or clothing sites. On live Amazon, 1.1.0 missed items and added one three times. 1.1.1 hasn't been confirmed there yet, and 1.2.0 doesn't change how the cart is filled.
+- Walmart, GU and H&M haven't been tried on their live sites. The mock pages follow published descriptions of Walmart and H&M pages. GU's page layout is partly a guess, so check its first few saves.
 - Amazon may not like automation on an account. Keep it to normal shopping lists.
 - Claude can't open Amazon or click this extension. Paste a copied list or the panel's message into a chat instead.
 
@@ -100,11 +117,17 @@ Check sizes, sellers and prices in the cart before you pay.
 | `lib.js` | Links, prices, totals, storage, copy and paste format |
 | `bg.js` | Toolbar click, price checks, the number on the icon |
 | `panel.html`, `panel.js` | The side panel |
+| `tests/` | Mock store pages and automated tests. Not part of the extension |
+
+To run the tests, with Node 22.7 or later: `cd tests && npm install && npx playwright install chromium && npm test`.
+
+Don't add a `key` to `manifest.json`. It would change the extension's ID and leave the saved lists behind.
 
 Raise `version` in `manifest.json` with each change so you can tell whether Chrome loaded it.
 
 ## Changes
 
+- **1.2.0:** Reads name, price, size and color on Walmart, GU and H&M. Shows each look's total per store. Recognises a saved item from these stores even when its address has tracking added.
 - **1.1.1:** Fixed repeat adds. The old version added an item again on each run when it couldn't read the cart. Now it checks after every item and stops at the first surprise. Also handles preselected Subscribe & Save, and adds **Copy report**.
 - **1.1.0:** Fills the Amazon cart page by page and checks the result. Amazon's multi-item cart link opened but added nothing, so it's gone.
 - **1.0.1:** Fixed a lost click on the cart button right after typing in a box. Added messages that say what happened.

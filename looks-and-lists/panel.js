@@ -1,5 +1,5 @@
 import { fillCart } from './fill.js';
-import { change, load, totals, money, day, carts, shortHost, isAmazon, parsePrice, toText, fromText, uid } from './lib.js';
+import { change, load, totals, money, day, carts, storeName, storeTotals, isAmazon, parsePrice, toText, fromText, uid } from './lib.js';
 
 const $ = id => document.getElementById(id);
 // Page text is never treated as markup: every string goes in as a text node.
@@ -85,7 +85,7 @@ function row(i) {
 
 function storeHead(host, n) {
   const on = isAmazon(host) || allowed.has(host);
-  return h('div', { className: 'store' }, h('h2', {}, isAmazon(host) ? 'Amazon' : shortHost(host)),
+  return h('div', { className: 'store' }, h('h2', {}, storeName(host)),
     on ? h('small', {}, 'Updates price when you visit')
       : h('button', { className: 'text', id: 'watch-' + host, onclick: () => chrome.permissions.request({ origins: [`https://${host}/*`] }).then(refresh) }, 'Watch prices here'));
 }
@@ -110,6 +110,7 @@ function looksView() {
       const its = db.items.filter(i => i.looks.includes(l.id)), others = db.items.filter(i => !i.looks.includes(l.id));
       return h('section', { className: 'look' },
         h('div', { className: 'lh' }, h('h2', {}, l.name), h('b', {}, totals(its))),
+        its.length ? h('ul', { className: 'stores' }, storeTotals(its).map(s => h('li', {}, h('span', {}, `${s.store}, ${s.n} item${s.n > 1 ? 's' : ''}${s.unpriced ? ` (${s.unpriced} without a price)` : ''}`), h('span', {}, s.total)))) : null,
         its.length ? h('div', { className: 'rail' }, its.map(i => h('figure', {}, pic(i), h('button', { 'aria-label': `Take ${i.name} out of ${l.name}`, onclick: () => edit(i.id, x => { x.looks = x.looks.filter(y => y !== l.id); }) }, '×'), h('figcaption', { title: i.name }, i.name), h('div', { className: 'sub' }, [i.price && money(i.price, i.cur), i.size].filter(Boolean).join(', '))))) : h('p', { className: 'sub' }, 'No pieces yet.'),
         others.length ? h('select', { id: 'add-' + l.id, 'aria-label': 'Add a saved item to ' + l.name, onchange: e => e.target.value && edit(e.target.value, x => x.looks.push(l.id)) }, h('option', { value: '' }, 'Add a saved item'), others.map(i => h('option', { value: i.id }, i.name.slice(0, 70)))) : null,
         h('div', { className: 'row', style: 'margin-top:10px' }, cartButtons(its), h('button', { className: 'text', id: 'dl-' + l.id, onclick: () => { undo = { look: l, ids: its.map(i => i.id) }; note = { kind: 'removed', name: l.name }; change(d => { d.looks = d.looks.filter(x => x.id !== l.id); d.items.forEach(i => { i.looks = i.looks.filter(y => y !== l.id); }); if (d.saveTo === l.id) d.saveTo = ''; }); } }, 'Delete look')));
@@ -128,7 +129,7 @@ function tools() {
 function sayView() {
   const n = note; if (!n) return [];
   const bye = h('button', { className: 'text', onclick: () => { note = null; render(); } }, 'Dismiss');
-  if (n.kind === 'saved') { const look = db.looks.find(l => l.id === db.saveTo); return [h('span', {}, n.twin ? 'Already on your list, so I updated it.' : `Saved${look ? ' to ' + look.name : ''}. Check the size and price below.`), bye]; }
+  if (n.kind === 'saved') { const look = db.looks.find(l => l.id === db.saveTo); return [h('span', {}, n.twin ? 'Already on your list, so I updated it.' : `Saved${look ? ' to ' + look.name : ''}. ${n.missing?.length ? `I couldn't read the ${n.missing.join(' or ')}. If it has one, add it under Edit.` : 'Check the size and price below.'}`), bye]; }
   if (n.kind === 'filling') return [h('span', {}, n.text), h('button', { className: 'text', id: 'stop', onclick: () => { stop = true; note = { kind: 'filling', text: 'Stopping after this item' }; render(); } }, 'Stop')];
   if (n.kind === 'filled') return [h('span', {}, filledText(n)), n.r.skipped.length ? h('ul', {}, n.r.skipped.map(s => h('li', {}, h('b', {}, s.name.slice(0, 60)), `: ${s.why}`))) : null, h('button', { className: 'text', id: 'report', onclick: () => navigator.clipboard.writeText([`Looks and Lists ${chrome.runtime.getManifest().version}`, filledText(n), ...n.r.log].join('\n')).then(() => { note = { kind: 'text', text: 'Report copied. Paste it to Claude.' }; render(); }) }, 'Copy report'), bye].filter(Boolean);
   if (n.kind === 'sent') return [h('span', {}, `Opened ${n.store} in a new tab. Sign in or confirm there if it asks.`), h('button', { className: 'text', id: 'copyCart', onclick: async () => { await navigator.clipboard.writeText(n.url); note = { kind: 'text', text: 'Cart link copied. Paste it into the address bar.' }; render(); } }, 'Copy cart link'), bye];

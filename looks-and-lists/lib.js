@@ -4,13 +4,28 @@ export const asinOf = url => ((String(url).match(/\/(?:dp|gp\/product|gp\/aw\/d)
 export const uid = () => crypto.randomUUID().slice(0, 8);
 export const hostOf = url => { try { return new URL(url).hostname; } catch { return ''; } };
 export const shortHost = h => h.replace(/^www\./, '');
+const NAMES = { 'www.walmart.com': 'Walmart', 'www.gu-global.com': 'GU', 'www2.hm.com': 'H&M' };
+export const storeName = h => isAmazon(h) ? 'Amazon' : NAMES[h] || shortHost(h);
+export const isClothing = h => h in NAMES; // the stores extract.js reads closely
 const IDS = ['pid', 'id', 'productid', 'product_id', 'sku', 'variant', 'style', 'item', 'itemid', 'productcode'];
 
+// These three stores put the product number in the path and fill the rest of the address with tracking.
+function clothingUrl(u) {
+  const id = re => (u.pathname.match(re) || [])[1];
+  if (/(^|\.)walmart\.com$/.test(u.hostname)) { const n = id(/\/ip\/(?:[^/]+\/)*(\d+)\/?$/); return n && { base: 'walmart:' + n, url: `https://www.walmart.com/ip/${n}` }; }
+  if (/(^|\.)hm\.com$/.test(u.hostname)) { const n = id(/\/productpage\.(\d+)\.html/); return n && { base: 'hm:' + n, url: `https://${u.hostname}${u.pathname}` }; }
+  if (/(^|\.)gu-global\.com$/.test(u.hostname)) {
+    const n = id(/\/products\/(E\d+-\d+)/i), pick = ['colorDisplayCode', 'sizeDisplayCode'].filter(k => u.searchParams.get(k)).map(k => `${k}=${encodeURIComponent(u.searchParams.get(k))}`).join('&');
+    return n && { base: 'gu:' + n.toUpperCase(), url: `https://${u.hostname}${u.pathname}${pick ? '?' + pick : ''}` };
+  }
+}
 export function cleanUrl(url) {
   const u = new URL(url);
   if (!/^https?:$/.test(u.protocol)) throw new Error('not a web page');
   const asin = isAmazon(u.hostname) && asinOf(url);
   if (asin) return `https://www.amazon.com/dp/${asin}`;
+  const shop = clothingUrl(u);
+  if (shop) return shop.url;
   for (const k of [...u.searchParams.keys()]) if (/^(utm_.*|gclid|gbraid|wbraid|fbclid|msclkid|srsltid|mc_.id|ref)$/i.test(k)) u.searchParams.delete(k);
   u.hash = '';
   return u.href;
@@ -19,6 +34,8 @@ export function cleanUrl(url) {
 export function baseOf(url) {
   const u = new URL(url), asin = isAmazon(u.hostname) && asinOf(url);
   if (asin) return 'amazon:' + asin;
+  const shop = clothingUrl(u);
+  if (shop) return shop.base;
   const keep = [...u.searchParams].filter(([k]) => IDS.includes(k.toLowerCase())).map(([k, v]) => `${k.toLowerCase()}=${v}`).sort().join('&');
   return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, '') + (keep ? '?' + keep : '');
 }
@@ -40,6 +57,19 @@ export function totals(items) {
   for (const i of items) if (i.price) by[i.cur] = (by[i.cur] || 0) + i.price * i.qty;
   const parts = Object.entries(by).map(([c, n]) => money(n, c));
   return parts.length ? parts.join(' + ') : money(0);
+}
+// One line per store, for a look that mixes stores.
+export function storeTotals(items) {
+  return [...new Set(items.map(i => i.host))].map(host => {
+    const its = items.filter(i => i.host === host);
+    return { store: storeName(host), n: its.reduce((n, i) => n + i.qty, 0), total: totals(its), unpriced: its.filter(i => !i.price).length };
+  });
+}
+// The saved items a page's price applies to. GU sells every color at one address, sometimes at different prices.
+export function pricedBy(items, base, color) {
+  const mine = items.filter(i => baseOf(i.url) === base), low = s => (s || '').toLowerCase();
+  const same = base.startsWith('gu:') && color ? mine.filter(i => low(i.color) === low(color)) : [];
+  return same.length ? same : mine;
 }
 
 const EMPTY = { items: [], looks: [], saveTo: '' };
@@ -73,7 +103,7 @@ export function addItem(d, item, lookId = d.saveTo) {
   const it = twin || item;
   if (twin) { setPrice(twin, item.price, item.cur); twin.img ||= item.img; twin.variant ||= item.variant; } else d.items.unshift(item);
   if (lookId && d.looks.some(l => l.id === lookId) && !it.looks.includes(lookId)) it.looks.push(lookId);
-  return { id: it.id, name: it.name, twin: !!twin, host: it.host };
+  return { id: it.id, name: it.name, twin: !!twin, host: it.host, missing: isClothing(it.host) ? ['size', 'color'].filter(k => !it[k]) : [] };
 }
 
 // Amazon is filled page by page (fill.js). Shopify stores take one link. Everything else is opened to add by hand.
