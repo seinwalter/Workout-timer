@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Looks and Lists</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17121a);--ink:light-dark(#231626,#f4ebf3);--soft:light-dark(#6d5c70,#b8a6ba);--line:light-dark(#e6dbe6,#3a2d3e);--plum:light-dark(#6a1b4d,#7d2a5f);--link:light-dark(#8a1f62,#f09fcd);--blush:light-dark(#f8eaf1,#2a1d2c);--good:light-dark(#0a6b42,#7bdcae);--bad:light-dark(#b3261e,#ff9d93)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;padding-bottom:150px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}button:hover{background:var(--blush)}
+.main{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:650;min-height:42px}.main:hover{background:var(--plum);filter:brightness(1.12)}
+.text{border:0;background:none;color:var(--link);padding:4px 0;min-height:32px;font-weight:600;text-align:left}.text:hover{background:none;text-decoration:underline}
+select,input:not([type=checkbox]),textarea{width:100%;min-height:36px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--plum);margin:0;flex:none}
+:focus-visible{outline:3px solid var(--link);outline-offset:1px}
+header{background:var(--plum);color:#fff;padding:14px 16px}h1{font-size:22px;line-height:1.1;margin:0 0 10px}
+header label{display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}header select{color:var(--ink)}
+#say{padding:10px 16px;background:var(--blush);display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}#say:empty{display:none}#say ul{margin:0;padding-left:18px;flex-basis:100%}button:disabled{opacity:.6;cursor:default}
+nav{display:flex;padding:0 16px;gap:20px;border-bottom:1px solid var(--line)}nav button{border:0;border-radius:0;background:none!important;padding:12px 0 9px;border-bottom:3px solid transparent;color:var(--soft);font-weight:600}nav [aria-pressed=true]{color:var(--ink);border-color:var(--link)}
+main{padding:0 16px}h2{font-size:16px;margin:0}
+.store{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 0 2px}.store small{color:var(--soft);font-size:13px}
+.item{display:grid;grid-template-columns:20px 64px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}.item>input{margin-top:4px}
+.pic{width:64px;height:80px;border-radius:6px;background:var(--blush);object-fit:contain;display:block}
+.name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:inherit;text-decoration:none;font-weight:600;line-height:1.3}.name:hover{text-decoration:underline}
+.sub{color:var(--soft);font-size:13px}.price{font-size:18px;font-weight:700;margin-right:8px}.good{color:var(--good);font-size:13px;font-weight:600}.bad{color:var(--bad);font-size:13px;font-weight:600}
+summary{cursor:pointer;color:var(--link);font-size:14px;font-weight:600;padding:4px 0}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:6px 0}.form label{font-size:13px;color:var(--soft)}.form .wide{grid-column:1/-1}.form input,.form select{color:var(--ink);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px;grid-column:1/-1}.chips label{display:flex;gap:7px;align-items:center;min-height:30px;font-size:14px;color:var(--ink)}
+.look{padding:18px 0;border-bottom:1px solid var(--line)}.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lh h2{font-size:19px;overflow-wrap:anywhere}.lh b{font-size:19px;white-space:nowrap}
+.stores{list-style:none;margin:4px 0 0;padding:0;color:var(--soft);font-size:14px}.stores li{display:flex;justify-content:space-between;gap:10px}.stores span:last-child{white-space:nowrap}
+.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.rail figure{margin:0;position:relative}.rail .pic{width:100%;height:132px}.rail figcaption{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail button{position:absolute;top:4px;right:4px;min-height:28px;width:28px;padding:0;border-radius:50%;line-height:1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>input{flex:1 1 140px;width:auto}
+.empty{padding:28px 0;max-width:38ch}.more{padding:18px 0 8px}.more textarea{min-height:110px;margin-bottom:8px}
+footer{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px 12px;display:grid;gap:8px}footer .t{display:flex;justify-content:space-between;align-items:baseline}footer .t b{font-size:22px;text-align:right}footer[hidden]{display:none}footer .row button{flex:1 1 auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Looks and Lists</h1><label for="saveTo">New saves go to <select id="saveTo"></select></label></header>
+<div id="say" role="status"></div>
+<nav><button id="vItems"></button><button id="vLooks"></button></nav>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script type="module" src="panel.js"></script>
+</body></html>
